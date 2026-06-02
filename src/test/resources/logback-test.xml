@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logback configuration for test runs.
+  Controls what gets logged to the console during test execution.
+
+  Log levels (most → least verbose):
+    TRACE → DEBUG → INFO → WARN → ERROR
+
+  During normal test runs, INFO level shows:
+    - Browser launch/close
+    - Navigation events
+    - Key interactions
+
+  During debugging, set to DEBUG to see every locator query and action.
+-->
+<configuration>
+
+    <!-- ── Console appender ─────────────────────────────────────────────── -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <!-- Pattern: [time] [level] [thread] logger — message -->
+            <pattern>%d{HH:mm:ss.SSS} [%-5level] [%thread] %logger{36} — %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ── File appender — saves full logs for post-run analysis ────────── -->
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <file>test-output/test-run.log</file>
+        <append>false</append> <!-- overwrite each run -->
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%-5level] [%thread] %logger{50} — %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ── Logger configuration ──────────────────────────────────────────── -->
+
+    <!-- Our framework logs: INFO and above -->
+    <logger name="com.playwright.bdd" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </logger>
+
+    <!-- Playwright Java SDK logs: WARN (reduces noise) -->
+    <logger name="com.microsoft.playwright" level="WARN" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- PicoContainer injection logs: WARN -->
+    <logger name="org.picocontainer" level="WARN"/>
+
+    <!-- Cucumber logs: INFO -->
+    <logger name="io.cucumber" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- Root: WARN for everything else -->
+    <root level="WARN">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>

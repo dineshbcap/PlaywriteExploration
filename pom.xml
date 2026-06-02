@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ============================================================
+         PROJECT IDENTITY
+         - groupId    : reverse-domain package namespace
+         - artifactId : project name (no spaces)
+         - version    : semantic version
+         ============================================================ -->
+    <groupId>com.playwright.bdd</groupId>
+    <artifactId>playwright-java-bdd</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Playwright Java BDD Framework</name>
+    <description>
+        Comprehensive Playwright Java BDD framework covering basic to advanced concepts:
+        - All major browsers: Chromium, Firefox, WebKit (Safari)
+        - BDD with Cucumber
+        - Page Object Model
+        - Network interception, API mocking
+        - File upload/download
+        - Dialogs, frames, tabs
+        - Visual testing, tracing
+    </description>
+
+    <!-- ============================================================
+         GLOBAL PROPERTIES — change browser/env from command line:
+           mvn test -Dbrowser=firefox
+           mvn test -Dheadless=false
+           mvn test -Dcucumber.tags="@smoke"
+         ============================================================ -->
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Runtime flags (overridable via -D on CLI) -->
+        <browser>chromium</browser>           <!-- chromium | firefox | webkit -->
+        <headless>true</headless>             <!-- true | false -->
+        <slowMo>0</slowMo>                    <!-- ms delay between actions (useful for debugging) -->
+        <baseUrl>https://the-internet.herokuapp.com</baseUrl>
+
+        <!-- Dependency versions — pinned for reproducibility -->
+        <playwright.version>1.44.0</playwright.version>
+        <cucumber.version>7.18.0</cucumber.version>
+        <junit.version>5.10.2</junit.version>
+        <allure.version>2.27.0</allure.version>
+        <slf4j.version>2.0.13</slf4j.version>
+        <jackson.version>2.17.1</jackson.version>
+        <lombok.version>1.18.36</lombok.version>
+        <assertj.version>3.26.0</assertj.version>
+        <maven.surefire.version>3.5.2</maven.surefire.version>
+        <allure.maven.version>2.12.0</allure.maven.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- ============================================================
+             PLAYWRIGHT — core browser automation library
+             Provides: Browser, BrowserContext, Page, Locator, etc.
+             ============================================================ -->
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>${playwright.version}</version>
+        </dependency>
+
+        <!-- ============================================================
+             CUCUMBER — BDD framework
+             - cucumber-java     : step definition annotations (@Given, @When, @Then)
+             - cucumber-junit-platform-engine : integrates Cucumber with JUnit 5
+             - cucumber-picocontainer         : dependency injection between step files
+             ============================================================ -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-java</artifactId>
+            <version>${cucumber.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-junit-platform-engine</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-picocontainer</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ============================================================
+             JUNIT 5 — test engine and assertions
+             ============================================================ -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-suite</artifactId>
+            <version>1.10.2</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ============================================================
+             ASSERTJ — fluent assertions (complement to Playwright's expect)
+             ============================================================ -->
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ============================================================
+             ALLURE — rich HTML test reporting
+             allure-cucumber7-jvm pulls in an older gherkin that conflicts
+             with cucumber 7.18's messages version, so we exclude gherkin
+             from allure and let Cucumber's version win.
+             ============================================================ -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-cucumber7-jvm</artifactId>
+            <version>${allure.version}</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.cucumber</groupId>
+                    <artifactId>gherkin</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- ============================================================
+             JACKSON — JSON serialization for test data & API responses
+             ============================================================ -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+        <!-- ============================================================
+             SLF4J + LOGBACK — structured logging
+             ============================================================ -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>1.5.6</version>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- ============================================================
+                 MAVEN SUREFIRE — runs JUnit 5 tests
+                 - forkCount=1     : one JVM per parallel thread
+                 - reuseForks=true : reuse JVM across test classes
+                 ============================================================ -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven.surefire.version}</version>
+                <configuration>
+                    <includes>
+                        <include>**/runners/**Runner*.java</include>
+                    </includes>
+                    <systemPropertyVariables>
+                        <!-- Pass Maven properties into the JVM at test runtime -->
+                        <browser>${browser}</browser>
+                        <headless>${headless}</headless>
+                        <slowMo>${slowMo}</slowMo>
+                        <baseUrl>${baseUrl}</baseUrl>
+                    </systemPropertyVariables>
+                    <!-- Surefire must see JUnit Platform; argLine must remain empty or set -->
+                    <argLine>-Dfile.encoding=UTF-8</argLine>
+                </configuration>
+            </plugin>
+
+            <!-- ============================================================
+                 ALLURE MAVEN — generates HTML report from JSON results
+                 Run: mvn allure:report
+                 ============================================================ -->
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+                <version>${allure.maven.version}</version>
+                <configuration>
+                    <reportVersion>${allure.version}</reportVersion>
+                    <resultsDirectory>${project.build.directory}/allure-results</resultsDirectory>
+                </configuration>
+            </plugin>
+
+            <!-- ============================================================
+                 MAVEN COMPILER — enforce Java 17 cross-compilation on Java 24 JDK
+                 ============================================================ -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.0</version>
+                <configuration>
+                    <release>17</release>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>

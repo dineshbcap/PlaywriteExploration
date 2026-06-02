@@ -1,0 +1,22 @@
+# Build output
+target/
+out/
+
+# Test output
+screenshots/
+traces/
+videos/
+downloads/
+test-output/
+allure-results/
+allure-report/
+
+# IDE
+.idea/
+*.iml
+
+# macOS
+.DS_Store
+
+# Claude memory
+.claude/
