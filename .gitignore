@@ -20,3 +20,6 @@ allure-report/
 
 # Claude memory
 .claude/
+
+# Allure binary installation
+.allure/
